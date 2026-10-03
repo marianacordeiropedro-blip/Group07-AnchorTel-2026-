@@ -9,3 +9,6 @@ Telco Customer Churn – Retention Management
 - Marta Rodrigues Berardo (20250316)
 - Martina Roque (20250310)
 
+## Contributing agreement
+
+TODO
