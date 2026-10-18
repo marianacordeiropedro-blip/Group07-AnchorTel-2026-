@@ -52,26 +52,26 @@ Single end-of-quarter (Q3) snapshot of **7,043 customers**, all in California, p
 
 - After joining: one row per customer (7,043 rows, keys verified).
 - **Modelling population:** Churned + Stayed = **6,589 customers** (≈ 28.4% churn). The 454 **Joined** customers are excluded from the model and scored at the end.
-- **Never used as predictors:** churn outcome encodings, post-churn reasons and `Churn Score` (output of IBM's model, unknown provenance – optional external reference only).
-- **Excluded as a precaution:** `Satisfaction Score` (near-perfect separation, unknown measurement date).
-- **Out of the model by design:** `CLTV` – used in the prioritisation phase.
-- **Out of the baseline (not leakage):** `Total Revenue` (exact sum of the other totals); `City` / `Zip Code` are not one-hot encoded.
-- **Tested with / without in feature engineering:** cumulative totals and geography.
-- Every decision, its reason and where it is checked: [`docs/decisions.md`](docs/decisions.md).
+- **Never used to predict:** the outcome columns, the reasons for leaving and `Churn Score` (a score from an older IBM model whose data and date we don't know – at most shown as an outside reference).
+- **Left out to be safe:** `Satisfaction Score` – it almost perfectly separates the two groups and we don't know when it was measured.
+- **Used later, not to predict:** `CLTV` (customer value) – used to choose which customers to contact first.
+- **Not in the first (baseline) model:** `Total Revenue` (just the sum of other totals); `City` / `Zip Code` have too many values to use directly.
+- **Tested with and without:** running totals and location columns.
+- Every decision, its reason, where it is checked, and a glossary of terms: [`docs/decisions.md`](docs/decisions.md).
 - Full field description: [`docs/dataset_explanation.md`](docs/dataset_explanation.md).
 
 ### Limitations
-- A single Q3 snapshot with no history: the task is to classify Churned vs Stayed, not to forecast churn in the next quarter.
-- Cumulative fields (`Total Charges`, refunds, extra charges) and averages are measured until quarter end, so they may partly reflect how long the customer stayed.
-- The training data, date and inputs of the IBM `Churn Score` are unknown, so any comparison with it is descriptive only.
+- The data is one picture of the customers at the end of Q3, with no history. We can tell apart customers who left from those who stayed in that quarter, but we cannot show that the model predicts who will leave next quarter.
+- Running totals (`Total Charges`, refunds, extra charges) and averages are measured at the end of the quarter, so they partly show how long the customer stayed.
+- We don't know what data or date the IBM `Churn Score` used, so any comparison with it is only an outside reference.
 
 ## Methodology
-1. **Data integration** – load, validate keys, merge, consistency checks, define population and target, stratified 80/20 train/test split, columns excluded from the model (diagnostics on train only).
-2. **Exploratory data analysis** – churn drivers, churn reasons, geography, correlations, business insights, hypotheses for feature engineering.
-3. **Feature engineering and preprocessing** – a baseline feature set compared with small, one-at-a-time changes (with / without totals, interactions, service counts, geography); encoding and scaling inside scikit-learn pipelines.
-4. **Modelling** – baselines, model comparison with stratified 5-fold cross-validation on the training set, tuning and calibration; Average Precision as the main metric, with top-k precision / lift and the Brier score; a single final evaluation on the holdout set; optional descriptive comparison with the IBM churn score.
+1. **Data integration** – load, validate keys, merge, consistency checks, define population and target, 80/20 train/test split with the same churn rate in both, columns left out of the model (checked on train only).
+2. **Exploratory data analysis** – what is related to churn, churn reasons, geography, correlations, business insights, ideas to test in feature engineering.
+3. **Feature engineering and preprocessing** – start from a simple baseline and test one small change at a time (with / without totals, contract × tenure, service counts, location); encoding and scaling inside scikit-learn pipelines.
+4. **Modelling** – simple baselines, then compare a few models with 5-fold cross-validation on the training set; tune them and check that their probabilities can be trusted (calibration). Main score: Average Precision; business score: how many real churners are in the top 10% / 20% of the list. The test set is used once, at the end. The IBM churn score may be shown as an outside reference.
 5. **Interpretability** – global and customer-level drivers of churn risk.
-6. **Retention prioritization** – rank current customers by calibrated churn risk and customer value (`CLTV`) for a retention intervention under limited capacity.
+6. **Retention prioritization** – rank current customers by churn risk and customer value (`CLTV`) to decide who the retention team contacts first, given limited capacity.
 7. **Deployment** – Streamlit app published on Hugging Face Spaces.
 
 ## Repository Structure
@@ -83,7 +83,7 @@ edsb26-g7/
 │   └── processed/        # created by notebook 01 (not tracked by Git)
 ├── docs/
 │   ├── dataset_explanation.md  # field description
-│   └── decisions.md            # column decisions and how they are checked
+│   └── decisions.md            # column decisions, how they are checked, glossary
 ├── notebooks/
 │   ├── 01_data_integration.ipynb
 │   └── 02_eda.ipynb

@@ -50,16 +50,16 @@ TARGET_ENCODINGS = ["Customer Status", "Churn Label", "Churn Value"]
 # Only collected after the customer left: EDA and recommendations only.
 POST_CHURN_COLS = ["Churn Category", "Churn Reason"]
 
-# Output of IBM's SPSS model (unknown training data and date). Optional
-# descriptive comparison at the end, labelled "external reference".
+# Score from an older IBM model (we don't know its data or date). May be
+# shown at the end next to our model, only as an outside reference.
 MODEL_DERIVED_COLS = ["Churn Score"]
 
-# Excluded as a precaution: churned 1-3, stayed 3-5 (score 3 in both).
-# No formal proof of leakage, but the measurement date is unknown.
+# Left out to be safe: churned 1-3, stayed 3-5 (only 3 in both). Not proven
+# leakage, but we don't know if it was measured before or after leaving.
 PRUDENTIAL_COLS = ["Satisfaction Score"]
 
-# Customer value from corporate formulas. Not forbidden as a predictor;
-# kept out of X by design and used in the prioritisation phase.
+# Customer value from company formulas. Could be a predictor, but we keep
+# it to choose which customers to contact first (prioritisation).
 VALUE_COLS = ["CLTV"]
 
 # Columns that must never enter a model as features.
@@ -76,15 +76,17 @@ NON_FEATURE_COLS = (
 # Total Charges - Total Refunds + Extra Data + Long Distance, in every row.
 BASELINE_EXCLUDE = ["Total Revenue"]
 
-# Too many levels for one-hot encoding (1,100+ cities).
+# Too many different values to use directly (1,000+ cities).
 HIGH_CARDINALITY_COLS = ["City", ZIP_KEY]
 
-# --Level 3: tested by ablation in feature engineering
-# Accumulated until quarter end: possible proxies of time until churn (exp. B).
+# --Level 3: tested with and without in feature engineering
+# Running totals up to quarter end: they partly show how long the customer
+# stayed. Model compared with and without them (experiment B).
 CUMULATIVE_COLS = ["Total Charges", "Total Refunds",
                     "Total Extra Data Charges", "Total Long Distance Charges"]
 
-# Geography kept as numbers (exp. E). Population is people per ZIP, not density.
+# Location as numbers; model compared with and without them (experiment E).
+# Population is people living in the ZIP area, not how crowded it is.
 GEO_COLS = ["Latitude", "Longitude", "Population"]
 
 # Literal "None" in these columns means "does not have it", not a missing value.
