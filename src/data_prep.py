@@ -10,9 +10,8 @@ from sklearn.model_selection import train_test_split
 from src import config as cfg
 
 
-# ---------------------------------------------------------------- loading
+# --loading
 def load_raw_tables() -> dict[str, pd.DataFrame]:
-    
     """Read the five Excel files.
 
     keep_default_na=False keeps the literal text "None" (Offer, Internet Type)
@@ -24,7 +23,7 @@ def load_raw_tables() -> dict[str, pd.DataFrame]:
     }
 
 
-# ---------------------------------------------------------------- validation
+# --validation
 def key_report(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Rows, unique keys and duplicated keys per table."""
     rows = []
@@ -72,7 +71,7 @@ def consistency_checks(df: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-# ---------------------------------------------------------------- merge
+# --merge
 def merge_tables(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Join the tables into one row per customer.
 
@@ -93,9 +92,11 @@ def merge_tables(tables: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return df
 
 
-# ---------------------------------------------------------------- cleaning
+# --cleaning
 def clean(df: pd.DataFrame) -> pd.DataFrame:
     """Drop uninformative columns and recode the literal 'None' categories."""
+    for c in cfg.CONSTANT_COLS:
+        assert df[c].nunique(dropna=False) == 1, f"{c} is not constant"
     drop = cfg.CONSTANT_COLS + cfg.REDUNDANT_COLS + cfg.DERIVED_COLS
     df = df.drop(columns=[c for c in drop if c in df.columns])
     for col, label in cfg.NONE_AS_CATEGORY.items():
@@ -103,7 +104,7 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-# ---------------------------------------------------------------- population and split
+# --population and split
 def build_model_population(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Split into the modelling population (Churned + Stayed) and Joined customers.
 
@@ -130,3 +131,19 @@ def load_processed() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     read = lambda name: pd.read_csv(cfg.PROCESSED_DIR / f"{name}.csv", keep_default_na=False,
                                     na_values=[""])
     return read("train"), read("test"), read("joined")
+
+
+# --features
+def feature_columns(df: pd.DataFrame, baseline: bool = True) -> list[str]:
+    """Columns allowed in X. baseline=True also drops Total Revenue and City/ZIP
+    (experiment A in feature engineering)."""
+    excluded = set(cfg.NON_FEATURE_COLS)
+    if baseline:
+        excluded |= set(cfg.BASELINE_EXCLUDE + cfg.HIGH_CARDINALITY_COLS)
+    return [c for c in df.columns if c not in excluded]
+
+
+def check_no_forbidden(X: pd.DataFrame) -> None:
+    """Raise an error if a label, score, value or id column is in X."""
+    forbidden = sorted(set(X.columns) & set(cfg.NON_FEATURE_COLS))
+    assert not forbidden, f"forbidden columns in X: {forbidden}"
