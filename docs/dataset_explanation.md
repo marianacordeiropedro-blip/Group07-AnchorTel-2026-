@@ -2,16 +2,19 @@
 
 Telco Customer Churn sample (IBM Cognos Analytics): **7,043 customers**, all in California, in a single end-of-quarter (Q3) snapshot. There is no history over time and no calendar year.
 
-The **Role** column says how each field is used in the project (decisions in `src/config.py`):
+The **Role** column says how each field is used in the project (lists in `src/config.py`; reasons and checks in [`decisions.md`](decisions.md)):
 
 | Role | Meaning |
 |---|---|
 | Key | Used to join tables |
-| Feature | Candidate predictor |
+| Feature | Candidate predictor (in the baseline) |
+| Feature (tested) | In the baseline; compared with / without in feature engineering |
+| Out of baseline | Not leakage, but left out of the baseline feature set |
 | Target | The outcome we predict |
 | EDA only | Used to understand churn, never as a predictor |
-| Benchmark | Compared with our model, never as a predictor |
-| Prioritization | Used to rank customers, not as a predictor |
+| External reference | Score from another model: optional descriptive comparison, never a predictor |
+| Excluded (precaution) | Not proven leakage, but kept out of the model because its timing is unknown |
+| Prioritization | Used to rank customers; kept out of the model by design |
 | Dropped | Constant, duplicated or an exact derivation of another field |
 
 ## Demographics — one row per `Customer ID`
@@ -32,17 +35,17 @@ The **Role** column says how each field is used in the project (decisions in `sr
 |---|---|---|
 | Country | Always United States | Dropped (constant) |
 | State | Always California | Dropped (constant) |
-| City | City of residence | Feature (many categories – use with care) |
-| Zip Code | ZIP code of residence | Key to Population |
+| City | City of residence | Out of baseline (1,000+ categories – no one-hot) |
+| Zip Code | ZIP code of residence | Key to Population; out of baseline (high cardinality) |
 | Lat Long | Text copy of the coordinates | Dropped (duplicate) |
-| Latitude, Longitude | Coordinates of residence | Feature |
+| Latitude, Longitude | Coordinates of residence | Feature (tested – geography, experiment E) |
 
 ## Population — one row per `Zip Code`
 | Field | Meaning | Role |
 |---|---|---|
 | ID | Row identifier | Dropped |
 | Zip Code | ZIP code | Key |
-| Population | Population estimate for the ZIP area | Feature |
+| Population | Population estimate for the ZIP area (people, not density) | Feature (tested – geography, experiment E) |
 
 ## Services — one row per `Customer ID`
 | Field | Meaning | Role |
@@ -63,21 +66,21 @@ The **Role** column says how each field is used in the project (decisions in `sr
 | Paperless Billing | Yes / No | Feature |
 | Payment Method | Bank Withdrawal, Credit Card, Mailed Check | Feature |
 | Monthly Charge | Current monthly charge | Feature |
-| Total Charges, Total Refunds, Total Extra Data Charges, Total Long Distance Charges | Cumulative amounts to quarter end | Feature (cumulative – to discuss) |
-| Total Revenue | Charges − Refunds + Extra Data + Long Distance (exact) | Feature or drop (linear combination) |
+| Total Charges, Total Refunds, Total Extra Data Charges, Total Long Distance Charges | Cumulative amounts to quarter end | Feature (tested – cumulative, experiment B) |
+| Total Revenue | Charges − Refunds + Extra Data + Long Distance (exact) | Out of baseline (exact combination – not leakage) |
 
 ## Status — one row per `Customer ID`
 | Field | Meaning | Role |
 |---|---|---|
 | Customer Status | Churned, Stayed or Joined | Defines population and target |
 | Churn Label, Churn Value | Same outcome as Yes/No and 1/0 | Not used (same as target) |
-| Satisfaction Score | 1 (very unsatisfied) to 5 | **Leakage** – not used (churned always 1–3, stayed never 1–2) |
-| Churn Score | 0–100 score from IBM's existing model | Benchmark |
-| CLTV | Predicted customer lifetime value | Prioritization |
+| Satisfaction Score | 1 (very unsatisfied) to 5 | Excluded (precaution) – churned 1–3, stayed 3–5; measurement date unknown |
+| Churn Score | 0–100 score from IBM's existing model (unknown training data and date) | External reference |
+| CLTV | Predicted customer lifetime value (corporate formulas) | Prioritization |
 | Churn Category, Churn Reason | Why the customer left (only for churned) | EDA only |
 
 ## Population and target
 - Modelling population: Customer Status = Churned or Stayed → **6,589 customers** (1,869 churned, 4,720 stayed, ≈ 28.4%).
 - Target `Churn`: 1 = Churned, 0 = Stayed.
 - The 454 **Joined** customers are excluded from the model and scored at the end.
-- Train/test: stratified 80/20 split, `random_state = 42` (notebook 01).
+- Train/test: stratified 80/20 split, `random_state = 42` (notebook 01). All comparisons with the target use train only; test is opened once, at the end.
