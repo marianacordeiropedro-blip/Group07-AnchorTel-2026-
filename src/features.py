@@ -29,14 +29,11 @@ def add_service_count_features(df):
     )
 
     # Count each customer's active streaming subscriptions.
-    result["Streaming_Service_Count"] = (
-        result[streaming_services].eq("Yes").sum(axis=1)
-    )
+    result["Streaming_Service_Count"] = result[streaming_services].eq("Yes").sum(axis=1)
 
     # Check whether the customer has security or technical support.
-    has_core = (
-        result["Online Security"].eq("Yes")
-        | result["Premium Tech Support"].eq("Yes")
+    has_core = result["Online Security"].eq("Yes") | result["Premium Tech Support"].eq(
+        "Yes"
     )
 
     # Separate customers without internet from the two support-status groups.
@@ -52,6 +49,8 @@ def add_service_count_features(df):
 
     # Return the original predictors plus the three new features.
     return result
+
+
 def add_contract_tenure_features(df):
     """Add two features describing the interaction between contract and tenure."""
 
@@ -59,16 +58,14 @@ def add_contract_tenure_features(df):
     result = df.copy()
 
     # Keep tenure only for customers with a month-to-month contract.
-    result["Tenure_Month_to_Month"] = (
-        result["Tenure in Months"]
-        * result["Contract"].eq("Month-to-Month").astype(int)
-    )
+    result["Tenure_Month_to_Month"] = result["Tenure in Months"] * result[
+        "Contract"
+    ].eq("Month-to-Month").astype(int)
 
     # Keep tenure only for customers with a one-year contract.
-    result["Tenure_One_Year"] = (
-        result["Tenure in Months"]
-        * result["Contract"].eq("One Year").astype(int)
-    )
+    result["Tenure_One_Year"] = result["Tenure in Months"] * result["Contract"].eq(
+        "One Year"
+    ).astype(int)
 
     # Return the original predictors plus the two interaction features.
     return result
@@ -91,6 +88,8 @@ def add_referral_group_feature(df):
 
     # Return the original predictors plus the referral group.
     return result
+
+
 def add_log_tenure_feature(df):
     """Add a logarithmic version of customer tenure."""
 
@@ -121,22 +120,18 @@ def add_financial_features(df):
     average_charges = result["Total Charges"] / tenure
 
     # Measure the gap between current and historical monthly charges.
-    result["Abs_Charge_Gap"] = (
-        result["Monthly Charge"] - average_charges
-    ).abs()
+    result["Abs_Charge_Gap"] = (result["Monthly Charge"] - average_charges).abs()
 
     # Indicate whether the customer has received any refund.
-    result["Has_Refund"] = (
-        result["Total Refunds"] > 0
-    ).astype(int)
+    result["Has_Refund"] = (result["Total Refunds"] > 0).astype(int)
 
     # Calculate average extra-data charges per month of tenure.
-    result["Avg_Extra_Data_Per_Month"] = (
-        result["Total Extra Data Charges"] / tenure
-    )
+    result["Avg_Extra_Data_Per_Month"] = result["Total Extra Data Charges"] / tenure
 
     # Return the original predictors plus the three financial features.
     return result
+
+
 def add_engineered_customer_features(df):
     """Create the seven customer features used in experiment C."""
 
@@ -153,4 +148,12 @@ def add_engineered_customer_features(df):
     result = add_financial_features(result)
 
     # Return all original predictors and the seven new features.
+    return result
+
+
+def build_model_features(df):
+    """Create the four engineered features used in Feature Set F."""
+    result = add_contract_tenure_features(df)
+    result = add_referral_group_feature(result)
+    result = add_log_tenure_feature(result)
     return result

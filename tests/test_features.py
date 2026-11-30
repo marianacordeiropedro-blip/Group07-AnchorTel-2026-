@@ -6,23 +6,27 @@ import pandas as pd
 
 from src.features import add_service_count_features
 from src.features import add_engineered_customer_features
+from src.features import build_model_features
 from math import log1p
+
 
 class TestServiceFeatures(unittest.TestCase):
     """Check the three features created for experiment D."""
 
     def test_service_counts_status_and_original_data(self):
         # Create three small customers with known service subscriptions.
-        customers = pd.DataFrame({
-            "Online Security": ["Yes", "No", "No"],
-            "Online Backup": ["No", "No", "Yes"],
-            "Device Protection Plan": ["Yes", "No", "No"],
-            "Premium Tech Support": ["No", "No", "No"],
-            "Streaming TV": ["Yes", "No", "No"],
-            "Streaming Movies": ["No", "No", "Yes"],
-            "Streaming Music": ["Yes", "No", "No"],
-            "Internet Service": ["Yes", "No", "Yes"],
-        })
+        customers = pd.DataFrame(
+            {
+                "Online Security": ["Yes", "No", "No"],
+                "Online Backup": ["No", "No", "Yes"],
+                "Device Protection Plan": ["Yes", "No", "No"],
+                "Premium Tech Support": ["No", "No", "No"],
+                "Streaming TV": ["Yes", "No", "No"],
+                "Streaming Movies": ["No", "No", "Yes"],
+                "Streaming Music": ["Yes", "No", "No"],
+                "Internet Service": ["Yes", "No", "Yes"],
+            }
+        )
 
         # Keep a copy to check that the function does not change its input.
         original = customers.copy(deep=True)
@@ -51,15 +55,17 @@ class TestEngineeredCustomerFeatures(unittest.TestCase):
 
     def setUp(self):
         # Create three customers with known contract, referral and financial values.
-        self.customers = pd.DataFrame({
-            "Tenure in Months": [10, 12, 0],
-            "Contract": ["Month-to-Month", "One Year", "Two Year"],
-            "Number of Referrals": [4, 1, 0],
-            "Total Charges": [100, 120, 0],
-            "Monthly Charge": [15, 12, 20],
-            "Total Refunds": [2, 0, 0],
-            "Total Extra Data Charges": [20, 0, 0],
-        })
+        self.customers = pd.DataFrame(
+            {
+                "Tenure in Months": [10, 12, 0],
+                "Contract": ["Month-to-Month", "One Year", "Two Year"],
+                "Number of Referrals": [4, 1, 0],
+                "Total Charges": [100, 120, 0],
+                "Monthly Charge": [15, 12, 20],
+                "Total Refunds": [2, 0, 0],
+                "Total Extra Data Charges": [20, 0, 0],
+            }
+        )
 
     def test_expected_features_and_original_data(self):
         # Keep a copy to confirm that the input table is not modified.
@@ -89,6 +95,17 @@ class TestEngineeredCustomerFeatures(unittest.TestCase):
         self.assertTrue(result.index.equals(self.customers.index))
         pd.testing.assert_frame_equal(self.customers, original)
 
+    def test_build_model_features(self):
+        original = self.customers.copy(deep=True)
+        result = build_model_features(self.customers)
+
+        self.assertEqual(result["Tenure_Month_to_Month"].tolist(), [10, 0, 0])
+        self.assertEqual(result["Tenure_One_Year"].tolist(), [0, 12, 0])
+        self.assertEqual(result["Referral_Group"].tolist(), ["3+", "1", "0"])
+        self.assertAlmostEqual(result.loc[0, "Log_Tenure"], log1p(10))
+        self.assertEqual(result.shape[1], original.shape[1] + 4)
+        pd.testing.assert_frame_equal(self.customers, original)
+
     def test_negative_tenure_is_rejected(self):
         # A negative customer duration is invalid.
         self.customers.loc[0, "Tenure in Months"] = -1
@@ -96,6 +113,7 @@ class TestEngineeredCustomerFeatures(unittest.TestCase):
         # The transformation must stop rather than calculate misleading values.
         with self.assertRaises(ValueError):
             add_engineered_customer_features(self.customers)
+
 
 if __name__ == "__main__":
     unittest.main()

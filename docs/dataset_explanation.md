@@ -12,9 +12,9 @@ The **Role** column says how each field is used in the project (lists in `src/co
 | Out of baseline | Not a leakage problem, but left out of the first (baseline) model |
 | Target | The outcome we predict |
 | EDA only | Used to understand churn, never to predict |
-| External reference | Score from another model: may be shown next to ours, never used to predict |
+| External reference | Score from another model; never used to predict |
 | Excluded (precaution) | Left out to be safe: we don't know if it was measured before or after the customer left |
-| Prioritization | Used to choose which customers to contact first; not used to predict |
+| Prioritization | Used to define retention intervention levels; not used to predict |
 | Dropped | Constant, duplicated or an exact derivation of another field |
 
 ## Demographics — one row per `Customer ID`
@@ -82,5 +82,5 @@ The **Role** column says how each field is used in the project (lists in `src/co
 ## Population and target
 - Modelling population: Customer Status = Churned or Stayed → **6,589 customers** (1,869 churned, 4,720 stayed, ≈ 28.4%).
 - Target `Churn`: 1 = Churned, 0 = Stayed.
-- The 454 **Joined** customers are excluded from the model and scored at the end.
+- The 454 **Joined** customers are stored separately and excluded from model training and evaluation.
 - Train/test: stratified 80/20 split, `random_state = 42` (notebook 01). All comparisons with churn use the train set only; the test set is used once, at the end.
