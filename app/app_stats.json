@@ -1,0 +1,44 @@
+{
+  "n_train": 5271,
+  "churn_rate": 0.28362739518118,
+  "capture_validation": {
+    "10": 0.34983277591973244,
+    "20": 0.6287625418060201,
+    "30": 0.8107023411371237
+  },
+  "capture_test_20": 0.6363636363636364,
+  "precision_validation": {
+    "10": 0.990530303030303,
+    "20": 0.8909952606635071,
+    "30": 0.7661188369152971
+  },
+  "leavers_validation": {
+    "10": 523,
+    "20": 940,
+    "30": 1212
+  },
+  "test_churners": 374,
+  "test_leavers_in_top": {
+    "5": 66,
+    "10": 132,
+    "15": 195,
+    "20": 238,
+    "25": 269,
+    "30": 296,
+    "35": 314,
+    "40": 331,
+    "45": 344,
+    "50": 361
+  },
+  "test_expected_top_20": 234.60368749730551,
+  "leavers_risk_x_value_20": 881,
+  "first_year_monthly_share_customers": 0.22557389489660407,
+  "first_year_monthly_share_churn": 0.5404682274247492,
+  "churn_reasons": {
+    "Competitor": 0.449,
+    "Attitude": 0.171,
+    "Dissatisfaction": 0.165,
+    "Price": 0.108,
+    "Other": 0.107
+  }
+}

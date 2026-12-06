@@ -1,0 +1,10 @@
+# What the Hugging Face Space installs.
+# On Hugging Face, Gradio's version also comes from README.md: keep both the same.
+# scikit-learn, pandas and numpy must be the versions that saved model.joblib.
+gradio==6.31.0
+scikit-learn==1.9.1
+pandas==2.3.3
+numpy==2.3.5
+joblib
+openpyxl==3.1.5
+spaces
