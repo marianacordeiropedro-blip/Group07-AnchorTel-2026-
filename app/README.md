@@ -108,22 +108,7 @@ It prints the numbers to compare with notebook 05 (top 10% / 20% / 30% find
 
 ## Publishing on Hugging Face
 
-The app needs, besides the `app/` folder, the `src/` folder (features and `to_dense`, used by
-the saved model) and `outputs/deployment/telco_churn_model.joblib`, in the same places
-as in this repository.
-
-Create a Space with the Gradio SDK and upload this layout:
-
-```
-README.md          <- copy of app/README.md (the block at the top configures the Space)
-requirements.txt   <- copy of app/requirements.txt
-app/               <- app.py, retention.py, app_stats.json, example_customers.csv,
-                      zip_codes.csv, logo_light.png, logo_dark.png
-src/
-outputs/deployment/telco_churn_model.joblib
-```
-
-Login: set `APP_USER` and `APP_PASSWORD` as *Secrets* in the Space settings.
+The app is ready to be published as a Hugging Face Space (Gradio SDK): all the required files and the Space configuration are prepared.
 
 ## Customer file format
 

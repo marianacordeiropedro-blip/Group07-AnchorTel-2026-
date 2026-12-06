@@ -9,7 +9,7 @@
 - Martina Roque (20250310)
 
 
-# Telco Customer Churn – Retention Management
+# Telco Customer Churn - Retention Management
 
 ## Project Objective
 
@@ -25,7 +25,7 @@ Churn risk sets the order of the calls, CLTV sets how much to offer each custome
 - Jupyter Notebooks
 - unittest
 - Git and GitHub
-- Gradio app on Hugging Face Spaces
+- Gradio app, ready to be published on Hugging Face Spaces
 
 ## Data Description
 
@@ -109,7 +109,7 @@ We only opened the test set at the end, to score the final model and to check th
 
 ```
 edsb26-g7/
-├── app/
+├── app/                  (Gradio app, see app/README.md)
 ├── data/
 │   ├── raw/
 │   └── processed/
@@ -137,7 +137,8 @@ edsb26-g7/
 ├── tests/
 │   ├── test_data_prep.py
 │   ├── test_features.py
-│   └── test_build_preprocessor.py
+│   ├── test_build_preprocessor.py
+│   └── test_app.py
 ├── requirements.txt
 └── README.md
 ```
@@ -170,13 +171,30 @@ To run the automated tests after Notebook 01:
 python -m unittest
 ```
 
+## Retention App
+
+The Gradio app turns the model and the retention plan into a tool for the retention team:
+who to call, what action each customer gets, why each customer is at risk and what to offer.
+
+- The app is ready to be published as a Hugging Face Space (Gradio SDK): all the required files and the Space configuration are prepared.
+- Details: [app/README.md](app/README.md)
+
+To run it on your computer, with the `.venv` active:
+
+```powershell
+pip install -r app/requirements.txt
+python app/app.py
+```
+
+Then open http://127.0.0.1:7860.
+
 ## Deliverables
 
 - Five Jupyter notebooks covering the analytical workflow
 - Trained model and historical test-set predictions
 - Retention Action Plan
 - Business presentation for the Head of Customer Retention
-- Gradio app on Hugging Face Spaces
+- Gradio app, ready to be published on Hugging Face Spaces
 
 ## Contributing agreement
 
