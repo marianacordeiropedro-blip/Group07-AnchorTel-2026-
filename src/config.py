@@ -29,9 +29,7 @@ TEST_SIZE = 0.20
 CUSTOMER_KEY = "Customer ID"
 ZIP_KEY = "Zip Code"
 STATUS_COL = "Customer Status"
-TARGET = (
-    "Churn"  # 1 = Churned, 0 = Stayed (created in data_prep.build_model_population)
-)
+TARGET = "Churn"  # 1 = Churned, 0 = Stayed (created in data_prep.build_model_population)
 
 EXPECTED_CUSTOMERS = 7043
 
@@ -60,7 +58,7 @@ MODEL_DERIVED_COLS = ["Churn Score"]
 # leakage, but we don't know if it was measured before or after leaving.
 PRUDENTIAL_COLS = ["Satisfaction Score"]
 
-# Estimated customer value used to define retention intervention levels.
+# Estimated customer value: used to decide how much to offer, never to predict.
 VALUE_COLS = ["CLTV"]
 
 # Columns that must never enter a model as features.

@@ -24,6 +24,7 @@ class TestBuildPreprocessor(unittest.TestCase):
         self.X = tiny_customers()
 
     def test_fills_missing_and_encodes(self):
+        """Missing values are filled and Contract becomes three 0/1 columns."""
         out = build_preprocessor(self.X).fit_transform(self.X)
         out = out.toarray() if hasattr(out, "toarray") else out
         # 2 numerical + 3 contract categories, and no missing values left.
@@ -31,6 +32,7 @@ class TestBuildPreprocessor(unittest.TestCase):
         self.assertFalse(np.isnan(out).any())
 
     def test_unknown_category_is_ignored(self):
+        """A contract type not seen in training does not raise an error."""
         pre = build_preprocessor(self.X).fit(self.X)
         new = self.X.head(1).assign(Contract="Three Year")
         pre.transform(new)  # must not raise

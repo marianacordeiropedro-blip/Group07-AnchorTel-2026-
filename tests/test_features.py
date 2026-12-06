@@ -1,20 +1,22 @@
-"""Tests for the shared feature-engineering functions."""
+"""Tests for the shared feature-engineering functions in src/features.py."""
 
 import unittest
+from math import log1p
 
 import pandas as pd
 
-from src.features import add_service_count_features
-from src.features import add_engineered_customer_features
-from src.features import build_model_features
-from math import log1p
+from src.features import (
+    add_engineered_customer_features,
+    add_service_count_features,
+    build_model_features,
+)
 
 
 class TestServiceFeatures(unittest.TestCase):
-    """Check the three features created for experiment D."""
+    """Checks on the three features created for experiment D."""
 
     def test_service_counts_status_and_original_data(self):
-        # Create three small customers with known service subscriptions.
+        """Counts and status are right, and the input table is not changed."""
         customers = pd.DataFrame(
             {
                 "Online Security": ["Yes", "No", "No"],
@@ -27,34 +29,26 @@ class TestServiceFeatures(unittest.TestCase):
                 "Internet Service": ["Yes", "No", "Yes"],
             }
         )
-
-        # Keep a copy to check that the function does not change its input.
         original = customers.copy(deep=True)
 
-        # Create the three service-subscription features.
         result = add_service_count_features(customers)
 
-        # Check the expected counts and status for all three customers.
         self.assertEqual(result["Protection_Service_Count"].tolist(), [2, 0, 1])
         self.assertEqual(result["Streaming_Service_Count"].tolist(), [2, 0, 1])
         self.assertEqual(
             result["Security_Support_Status"].tolist(),
             ["Has Security/Support", "No Internet", "Internet Without"],
         )
-
-        # Confirm that three columns were added without changing customer order.
         self.assertEqual(result.shape[1], customers.shape[1] + 3)
         self.assertTrue(result.index.equals(customers.index))
-
-        # Confirm that the original input table was not modified.
         pd.testing.assert_frame_equal(customers, original)
 
 
 class TestEngineeredCustomerFeatures(unittest.TestCase):
-    """Check the seven features created for experiment C."""
+    """Checks on the seven features of experiment C and the four of feature set F."""
 
     def setUp(self):
-        # Create three customers with known contract, referral and financial values.
+        # Customer 0: month-to-month with 4 referrals; customer 2: new (0 months).
         self.customers = pd.DataFrame(
             {
                 "Tenure in Months": [10, 12, 0],
@@ -68,34 +62,29 @@ class TestEngineeredCustomerFeatures(unittest.TestCase):
         )
 
     def test_expected_features_and_original_data(self):
-        # Keep a copy to confirm that the input table is not modified.
+        """The seven features have the expected values; 0 months of tenure gives NaN, not an error."""
         original = self.customers.copy(deep=True)
 
-        # Create all seven engineered customer features.
         result = add_engineered_customer_features(self.customers)
 
-        # Check contract-tenure interactions and referral groups.
         self.assertEqual(result["Tenure_Month_to_Month"].tolist(), [10, 0, 0])
         self.assertEqual(result["Tenure_One_Year"].tolist(), [0, 12, 0])
         self.assertEqual(result["Referral_Group"].tolist(), ["3+", "1", "0"])
-
-        # Check logarithmic tenure and financial calculations.
         self.assertAlmostEqual(result.loc[0, "Log_Tenure"], log1p(10))
         self.assertEqual(result.loc[2, "Log_Tenure"], 0)
         self.assertAlmostEqual(result.loc[0, "Abs_Charge_Gap"], 5)
         self.assertEqual(result["Has_Refund"].tolist(), [1, 0, 0])
         self.assertAlmostEqual(result.loc[0, "Avg_Extra_Data_Per_Month"], 2)
 
-        # Zero tenure must produce missing values instead of division errors.
         self.assertTrue(pd.isna(result.loc[2, "Abs_Charge_Gap"]))
         self.assertTrue(pd.isna(result.loc[2, "Avg_Extra_Data_Per_Month"]))
 
-        # Seven columns are added without changing customer rows or input data.
         self.assertEqual(result.shape[1], self.customers.shape[1] + 7)
         self.assertTrue(result.index.equals(self.customers.index))
         pd.testing.assert_frame_equal(self.customers, original)
 
     def test_build_model_features(self):
+        """Feature set F adds exactly four columns and leaves the input unchanged."""
         original = self.customers.copy(deep=True)
         result = build_model_features(self.customers)
 
@@ -107,10 +96,8 @@ class TestEngineeredCustomerFeatures(unittest.TestCase):
         pd.testing.assert_frame_equal(self.customers, original)
 
     def test_negative_tenure_is_rejected(self):
-        # A negative customer duration is invalid.
+        """Negative tenure stops the function with a ValueError."""
         self.customers.loc[0, "Tenure in Months"] = -1
-
-        # The transformation must stop rather than calculate misleading values.
         with self.assertRaises(ValueError):
             add_engineered_customer_features(self.customers)
 

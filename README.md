@@ -13,9 +13,9 @@
 
 ## Project Objective
 
-Develop a classification model to identify customers at risk of churn and support retention decisions.
+We built a model that flags the customers most likely to leave, so the retention team knows who to contact first.
 
-The project combines churn risk, customer lifetime value (CLTV) and contact capacity to recommend targeted retention actions and improve resource allocation.
+Churn risk sets the order of the calls, CLTV sets how much to offer each customer, and the team's contact capacity sets how far down the list to go.
 
 ## Technologies
 
@@ -25,7 +25,7 @@ The project combines churn risk, customer lifetime value (CLTV) and contact capa
 - Jupyter Notebooks
 - unittest
 - Git and GitHub
-- Streamlit and Hugging Face Spaces (planned deployment)
+- Gradio app on Hugging Face Spaces
 
 ## Data Description
 
@@ -47,11 +47,11 @@ The dataset contains a single quarterly snapshot of **7,043 customers** in Calif
 - Test set: 1,318
 - Overall churn rate: 28.4%
 
-The 454 newly joined customers are stored separately and excluded from model training and evaluation.
+The 454 customers who joined this quarter have no outcome yet, so we keep them apart and don't use them to train or test.
 
-Variables with potential data leakage, including churn reasons, Satisfaction Score and the existing IBM Churn Score, are excluded from the model.
+We left out columns that could give away the answer: churn reasons, Satisfaction Score and IBM's own Churn Score.
 
-CLTV is used to support retention decisions, not as a model predictor.
+CLTV is not used to predict churn; it only decides how much to offer each customer.
 
 Further details:
 - [Dataset explanation](docs/dataset_explanation.md)
@@ -59,16 +59,19 @@ Further details:
 
 ## Methodology
 
-1. **Data Integration:** Merge, clean and validate the original datasets, define the target and create a stratified 80/20 train-test split.
-2. **Exploratory Data Analysis:** Identify customer characteristics associated with churn and support feature engineering decisions.
-3. **Feature Engineering:** Create alternative feature sets and reusable preprocessing pipelines.
-4. **Modelling:** Compare feature sets, perform feature selection, evaluate classification models, optimize hyperparameters and select a classification threshold.
-5. **Retention Action Plan:** Interpret the final model, compare contact capacity scenarios and recommend customer-specific retention strategies.
-6. **Deployment:** Export the final model for reuse in a planned Streamlit application on Hugging Face Spaces.
+| Notebook | What it does |
+|---|---|
+| 01 Data integration | Merges the five Excel files, cleans them, defines the target and makes the 80/20 split. |
+| 02 EDA | Looks at which customer characteristics go with churn, using the train set only. |
+| 03 Feature engineering | Builds the alternative feature sets and the preprocessing pipelines. |
+| 04 Modelling | Compares feature sets and models, tunes the best one and chooses the threshold. |
+| 05 Retention action plan | Explains the model, compares contact capacities and suggests an action for each customer. |
 
-Model selection uses stratified 5-fold cross-validation with random_state = 42. Average Precision is the primary evaluation metric.
+The final model is saved to `outputs/deployment` and used by the Gradio app.
 
-The independent test set is reserved for the evaluation of the final model and the previously defined contact strategy. It is not used to select features, model parameters, thresholds or contact capacity.
+We compared models with stratified 5-fold cross-validation (random_state = 42), using Average Precision as the main score.
+
+We only opened the test set at the end, to score the final model and to check the contact strategy. See [Methodological decisions](docs/decisions.md#5-how-the-data-is-used).
 
 ## Final Model
 
@@ -78,7 +81,7 @@ The independent test set is reserved for the evaluation of the final model and t
 | Selected predictors | 22 |
 | Learning rate | 0.05 |
 | Maximum leaf nodes | 15 |
-| L2 regularization | 1.0 |
+| L2 regularisation | 1.0 |
 | Classification threshold | 0.389 |
 | Validation Average Precision (OOF) | 0.881 |
 | Validation Brier Score (OOF) | 0.086 |
@@ -91,16 +94,16 @@ The independent test set is reserved for the evaluation of the final model and t
 ## Key Business Insights
 
 - First-year customers with monthly contracts account for 54.0% of historical churn cases.
-- Selecting the 20% of customers with the highest churn risk identifies 62.9% of churn cases using training out-of-fold predictions, achieving a lift of 3.1.
-- The same contact strategy identifies 63.6% of churn cases in the independent test set, achieving a lift of 3.2.
-- Churn risk determines contact priority, while CLTV determines the level of retention intervention.
-- Competitive offers and improved customer service are relevant across all customer segments.
+- If the team calls the 20% of customers with the highest risk, it reaches 62.9% of the customers who leave (out-of-fold predictions on the train set). That is about 3 times better than calling at random (lift 3.1).
+- On the test set, which the model never saw, the same rule reaches 63.6% of those who leave (lift 3.2).
+- Risk decides who we call first; CLTV decides how much we offer.
+- Competitor offers are the most common churn reason, followed by support staff attitude and dissatisfaction.
 
 ## Limitations
 
-- The dataset represents a single historical quarterly snapshot, rather than a longitudinal customer history.
-- The results demonstrate historical churn identification, not verified future forecasting performance.
-- The effectiveness of the proposed retention actions should be evaluated through controlled campaigns.
+- The data is one end-of-quarter snapshot, with no history of each customer over time.
+- The model finds customers who left in the past; we haven't tested it on future customers yet.
+- Whether the retention actions work should be tested in a real campaign, for example by comparing contacted and non-contacted customers.
 
 ## Repository Structure
 
@@ -159,7 +162,7 @@ Notebook 01 generates the processed datasets, which are not tracked by Git. Note
 
 The exported model includes the fitted pipeline, selected predictors, classification threshold, customer segmentation cutoffs, evaluation metrics, software versions and training timestamp.
 
-Notebooks 04 and 05 use the shared `build_model_features` function from `src/features.py` to ensure consistent feature engineering.
+Notebooks 04 and 05 both call `build_model_features` from `src/features.py`, so the features are built in exactly the same way.
 
 To run the automated tests after Notebook 01:
 
@@ -173,7 +176,7 @@ python -m unittest
 - Trained model and historical test-set predictions
 - Retention Action Plan
 - Business presentation for the Head of Customer Retention
-- Streamlit application on Hugging Face Spaces
+- Gradio app on Hugging Face Spaces
 
 ## Contributing agreement
 
@@ -183,7 +186,7 @@ python -m unittest
 - Every change reaches `main` through a Pull Request approved by at least one other group member.
 - The reviewer runs the notebook from start to finish before approving.
 - `python -m unittest` must pass before a Pull Request is approved.
-- The test set is used only for final evaluation, never for model selection, threshold optimization or retention strategy decisions.
+- The test set is used only for final evaluation, never for model selection, threshold optimisation or retention strategy decisions.
 - Only one person edits a given notebook at a time.
 - Original data in `data/raw/` is never modified.
 - `random_state = 42` everywhere.

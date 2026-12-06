@@ -1,4 +1,4 @@
-"""Preprocessing for numerical and categorical predictors."""
+"""Preprocessing shared by all models: fill missing values, scale numbers, one-hot encode text."""
 
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -7,28 +7,25 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 def build_preprocessor(X):
-    """Prepare numerical and categorical predictors for modelling."""
+    """Return an unfitted ColumnTransformer for the columns in X.
 
-    # Separate numerical and categorical predictors.
+    Numbers: median for missing values, then standard scaling.
+    Categories: most frequent value for missing values, then one-hot encoding.
+    Categories not seen in training are ignored instead of raising an error.
+    """
     numeric_cols = X.select_dtypes(include="number").columns.tolist()
     categorical_cols = X.select_dtypes(exclude="number").columns.tolist()
 
-    # Fill missing numerical values and standardize them.
     numeric_pipeline = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler())
     ])
-
-    # Fill missing categories and create dummy columns.
     categorical_pipeline = Pipeline([
         ("imputer", SimpleImputer(strategy="most_frequent")),
         ("encoder", OneHotEncoder(handle_unknown="ignore"))
     ])
 
-    # Combine both preprocessing procedures.
-    preprocessor = ColumnTransformer([
+    return ColumnTransformer([
         ("numeric", numeric_pipeline, numeric_cols),
         ("categorical", categorical_pipeline, categorical_cols)
     ])
-
-    return preprocessor
