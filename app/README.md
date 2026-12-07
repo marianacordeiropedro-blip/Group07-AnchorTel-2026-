@@ -5,7 +5,7 @@ colorFrom: blue
 colorTo: green
 sdk: gradio
 sdk_version: 6.31.0
-python_version: "3.13"
+python_version: "3.12"
 app_file: app/app.py
 pinned: false
 short_description: EDSB26 Group 7 - who should the retention team call first?
@@ -108,7 +108,15 @@ It prints the numbers to compare with notebook 05 (top 10% / 20% / 30% find
 
 ## Publishing on Hugging Face
 
-The app is ready to be published as a Hugging Face Space (Gradio SDK): all the required files and the Space configuration are prepared.
+The app is online as a Hugging Face Space: [https://marianapedro-anchortel-retention.hf.space](https://marianapedro-anchortel-retention.hf.space) (sign-in details are shared separately).
+
+Two changes were needed for Hugging Face (ZeroGPU hardware):
+
+- **Python 3.12** in the block at the top of this file. ZeroGPU does not offer Python 3.13, and
+  scikit-learn 1.9.1 (the version that saved the model) needs Python 3.11 or newer. The library
+  versions are the same as in the project, so the model gives the same results.
+- **`ssr_mode=False`** in `app.py`. Hugging Face turns on Gradio's server-side rendering by
+  default, and then the page style and the login text are not applied. This changes only the look.
 
 ## Customer file format
 

@@ -984,7 +984,9 @@ with gr.Blocks(title="AnchorTel · Customer Retention") as demo:
     gr.on([c.input for c in form] + [demo.load], trigger_mode="always_last", **check)
 
 if __name__ == "__main__":
-    settings = dict(theme=THEME, css=CSS)
+    # ssr_mode=False: Hugging Face turns on "server-side rendering" by default, and then the
+    # page style (logo size, colours) and the login text are not applied. Off = same as locally.
+    settings = dict(theme=THEME, css=CSS, ssr_mode=False)
 
     # Some hosting services give the port in PORT; then the page must listen to everyone (0.0.0.0).
     # On your computer there is no PORT, so it stays on http://127.0.0.1:7860

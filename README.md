@@ -25,7 +25,7 @@ Churn risk sets the order of the calls, CLTV sets how much to offer each custome
 - Jupyter Notebooks
 - unittest
 - Git and GitHub
-- Gradio app, ready to be published on Hugging Face Spaces
+- Gradio app on Hugging Face Spaces
 
 ## Data Description
 
@@ -176,7 +176,7 @@ python -m unittest
 The Gradio app turns the model and the retention plan into a tool for the retention team:
 who to call, what action each customer gets, why each customer is at risk and what to offer.
 
-- The app is ready to be published as a Hugging Face Space (Gradio SDK): all the required files and the Space configuration are prepared.
+- Online: [AnchorTel Customer Retention on Hugging Face](https://marianapedro-anchortel-retention.hf.space) (sign-in details are shared separately)
 - Details: [app/README.md](app/README.md)
 
 To run it on your computer, with the `.venv` active:
@@ -194,7 +194,7 @@ Then open http://127.0.0.1:7860.
 - Trained model and historical test-set predictions
 - Retention Action Plan
 - Business presentation for the Head of Customer Retention
-- Gradio app, ready to be published on Hugging Face Spaces
+- Gradio app on Hugging Face Spaces
 
 ## Contributing agreement
 
